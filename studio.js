@@ -21,6 +21,52 @@ $('#scroll').onclick=()=>go(scene+1);
 $('#inspect').onclick=()=>go(2);
 // Every packet contains successive, individually decodable WebP photographs.
 // Parse as bytes arrive so a slow connection does not block the entire reel.
+// Daylight finish. Keep highlights bright, map red resin to berry pink,
+// and cut away the black studio backdrop using both silhouette axes.
+const candy=document.createElement('canvas'), atlas=new Image();
+candy.width=candy.height=627;candy.id='candy';
+const ink=candy.getContext('2d',{willReadFrequently:true});
+const lut=new Uint8ClampedArray(65536*3);
+for(let v=0;v<256;v++)for(let r=0;r<256;r++){
+ const i=(v*256+r)*3, t=Math.min(1,Math.max(0,(r-v-3)/48)), light=Math.sqrt(v/255);
+ const shell=Math.min(1,v/45), shine=Math.max(0,(v-45)/210);
+ lut[i]=(1-t)*(49+133*shell+73*shine)+t*(210+45*r/255);
+ lut[i+1]=(1-t)*(35+128*shell+92*shine)+t*(45+64*r/255+145*light);
+ lut[i+2]=(1-t)*(71+145*shell+39*shine)+t*(104+44*r/255+110*light);
+}
+let candyKey='';
+function finish(source,key,sx=0,sy=0,side=627){
+ if(!day||key===candyKey)return;
+ const n=627;
+ ink.clearRect(0,0,n,n);ink.drawImage(source,sx,sy,side,side,0,0,n,n);
+ const pixels=ink.getImageData(0,0,n,n),d=pixels.data;
+ const top=new Int16Array(n).fill(n),bottom=new Int16Array(n).fill(-1);
+ const left=new Int16Array(n).fill(n),right=new Int16Array(n).fill(-1);
+ for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+  if(d[i]+d[i+1]+d[i+2]<35)continue;
+  if(y<top[x])top[x]=y;bottom[x]=y;
+  if(x<left[y])left[y]=x;right[y]=x;
+ }
+ for(let y=0,i=0;y<n;y++)for(let x=0;x<n;x++,i+=4){
+  const edge=Math.min(y-top[x],bottom[x]-y,x-left[y],right[y]-x);
+  if(edge<0){d[i+3]=0;continue}
+  const j=(((d[i+1]+d[i+2])>>1)*256+d[i])*3;
+  d[i]=lut[j];d[i+1]=lut[j+1];d[i+2]=lut[j+2];
+  if(edge<2)d[i+3]=125+65*edge;
+ }
+ ink.putImageData(pixels,0,0);candyKey=key;
+ if(!candy.isConnected)rig.append(candy);
+}
+function daylight(){
+ if(!day)return;
+ const reel=document.getElementById('reel');
+ if(reel&&rig.classList.contains('has-reel'))finish(reel,'r'+reel.dataset.frame);
+ else if(atlas.naturalWidth){
+  const side=atlas.naturalWidth/2;
+  finish(atlas,'a'+angle,(angle%2)*side,(angle>>1)*side,side);
+ }
+}
+atlas.onload=daylight;
 function makeReel(){
  const surface=document.createElement('canvas');
  surface.width=surface.height=627;
@@ -78,7 +124,7 @@ function makeReel(){
   shown=best;
   surface.dataset.frame=String(best);
   surface.style.opacity=1;
-  rig.classList.add('has-reel')
+  rig.classList.add('has-reel');daylight()
  }
  function pump(){
   if(!enabled)return;
@@ -139,7 +185,7 @@ function showTurn(p,dt){
   const view=[2,1,3,4][nearest];
   pictures.forEach((el,j)=>el.style.opacity=Number(j===view))
  }
- scrub(k,motion)
+ scrub(k,motion);daylight()
 }
 
 function rotate(n){
@@ -292,7 +338,7 @@ addEventListener('gamepadconnected',poll);
 const themeButton=$('#theme'),root=document.documentElement;
 let day=!!root?.classList.contains('day');
 function setTheme(value){
- day=value;
+ day=value;if(day&&!atlas.src)atlas.src="angles.webp";
  root?.classList.toggle('day',day);
  themeButton.setAttribute('aria-pressed',String(day));
  themeButton.title=day?'Switch to night mode':'Switch to day mode';
