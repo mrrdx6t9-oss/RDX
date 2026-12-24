@@ -1,24 +1,71 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Studio desk · RDX</title>
-<link rel="stylesheet" href="studio.css"><style>main{max-width:850px;margin:auto;padding:7vw 6vw}input,textarea{display:block;background:#161618;border:1px solid #444;color:white;font:inherit;padding:12px;width:100%;margin:8px 0 24px}a{display:inline-block;margin:8px 14px 12px 0}textarea{min-height:6em}output{display:block;margin-top:18px}</style>
-<main><a href="/">← RDX</a><h2>Studio desk</h2>
-<p>Draft game updates in this browser. GitHub handles repository permissions. Vercel requires team access for traffic reports and deployments.</p>
-<a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/analytics">Analytics ↗</a>
-<a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/deployments">Deployments ↗</a>
-<a href="https://github.com/mrrdx6t9-oss/RDX/upload/preview/rdx">Upload assets ↗</a>
-<a href="https://github.com/mrrdx6t9-oss/RDX/releases/new">New release ↗</a>
-<h3>Featured game</h3>
-<form><label>Title<input required maxlength="32" name="gameTitle"></label><label>Version<input name="version" required maxlength="26"></label><label>Description<textarea name="summary" required maxlength="150"></textarea></label><label>Devlog<textarea name="notes" required maxlength="240"></textarea></label>
-<button class="pill hot">Save draft</button> <button class="pill" type="button" id="copy">Copy JSON</button>
-<output aria-live="polite"></output></form>
-<p>Copy the JSON, paste into the catalogue editor and review the diff before committing. Local drafts are visible to anyone using this browser profile.</p>
-<a href="https://github.com/mrrdx6t9-oss/RDX/edit/preview/rdx/catalogue.json">Catalogue editor ↗</a></main>
-<script>
-const form=document.querySelector('form'),statusEl=document.querySelector('output');
-const data=()=>JSON.stringify(Object.fromEntries(new FormData(form)),null,2);
-fetch('catalogue.json').then(r=>r.json()).then(json=>{
- const record=JSON.parse(localStorage.getItem('rdx-draft')||'null')||json;
- for(let k of ['gameTitle','version','summary','notes'])form.elements[k].value=record[k]
-}).catch(()=>statusEl.textContent='Could not load draft');
-form.onsubmit=e=>{e.preventDefault();try{localStorage.setItem('rdx-draft',data());statusEl.textContent='Saved on this device'}catch{statusEl.textContent='Storage unavailable'}};
-document.querySelector('#copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(data());statusEl.textContent='Copied'}catch{statusEl.textContent=data()}}
-</script></html>
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Studio desk · RDX</title>
+<link rel="stylesheet" href="/studio.css"><link rel="icon" href="/icon.svg">
+<style>
+body{background:radial-gradient(ellipse at 80% 5%,#310c0b,transparent 40%),#09090b;min-height:100svh}main{width:min(1120px,90%);margin:auto;padding:5vh 0}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.logo{font:bold italic 34px Arial;letter-spacing:-3px;color:#fa1410}h1{position:static;translate:none;aspect-ratio:auto;height:auto;font-size:clamp(42px,7vw,86px);letter-spacing:-.075em;margin:.8em 0 .25em}h2{font-size:clamp(32px,4vw,60px);overflow-wrap:anywhere}output{display:block;color:#ebc8bf;letter-spacing:1px;margin:20px 0}input,textarea{display:block;background:#101014;border:1px solid #ffffff28;border-radius:10px;color:white;font:inherit;padding:12px;width:100%;margin:8px 0 20px}textarea{min-height:6em;resize:vertical}aside,form,#gate{padding:clamp(18px,3vw,40px);border-radius:18px;background:#141416bb;border:1px solid #ffffff20}#gate{max-width:550px}#desk{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside{align-self:start;overflow-wrap:anywhere}aside img{width:70%;display:block;margin:0 auto;mix-blend-mode:screen}aside p{white-space:pre-line}button:disabled{opacity:.45}hr{border:none;border-top:1px solid #ffffff25;margin:25px 0}.links{display:flex;gap:18px}#google{min-height:45px}@media(max-width:740px){#desk{grid-template-columns:1fr}}[hidden]{display:none!important}
+</style></head><body><main>
+<div class="bar"><a class="logo" href="/">RDX</a><a href="/">← Return to studio</a><button hidden id="exit" class="pill">Sign out</button></div>
+<h1>Studio desk</h1><output role="status" id="status">Checking access…</output>
+<div id="gate"><small>Owner access</small><p>Sign in to edit the featured game and publish release notes.</p><div id="google"></div></div>
+<div hidden id="desk">
+<form><div class="bar"><small>Featured game</small><span id="revision"></span></div><hr>
+<label>Title<input required maxlength="32" name="gameTitle"></label><label>Version<input name="version" required maxlength="26"></label><label>Description<textarea name="summary" required maxlength="150"></textarea></label><label>Release notes<textarea name="notes" required maxlength="240"></textarea></label>
+<div class="bar"><button class="pill" value="save">Save draft</button><button class="pill hot" value="publish">Publish update ↗</button></div>
+<hr><div class="links"><a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/analytics">Analytics ↗</a><a href="https://github.com/mrrdx6t9-oss/RDX/releases/new">Releases ↗</a><a href="https://github.com/mrrdx6t9-oss/RDX/upload/preview/rdx">Assets ↗</a></div></form>
+<aside><small>Preview</small><img src="pad.webp" alt=""><span id="version"></span><h2 id="gameTitle"></h2><p id="summary"></p><hr><p id="notes"></p></aside>
+</div></main>
+<script type="module">
+const $=s=>document.querySelector(s),form=$('form'),status=$('#status'),desk=$('#desk'),gate=$('#gate'),exit=$('#exit')
+let revision,expiry
+const data=()=>Object.fromEntries(new FormData(form))
+async function api(action,body){
+ const result=await fetch('/api/desk?action='+action,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,action})}:{})
+ const payload=await result.json()
+ if(!result.ok)throw Object.assign(new Error(payload.error),{code:result.status})
+ return payload
+}
+function preview(){for(const [key,value] of Object.entries(data()))$('#'+key).textContent=value}
+function lock(){
+ clearTimeout(expiry);form.reset();preview();desk.hidden=exit.hidden=true;gate.hidden=false
+}
+function open(state){
+ revision=state.revision
+ for(const key of Object.keys(data()))form.elements[key].value=state.draft[key]
+ preview();$('#revision').textContent='Revision '+revision;desk.hidden=exit.hidden=false;gate.hidden=true
+ status.textContent=JSON.stringify(state.draft)===JSON.stringify(state.published)?'Up to date':'Private draft'
+}
+async function signin(){
+ lock()
+ try{
+  const {client,nonce}=await api('challenge')
+  if(!window.google?.accounts){
+   const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client'
+   await new Promise((resolve,reject)=>{script.onload=resolve;script.onerror=()=>reject(Error('Google sign-in could not load.'));document.head.append(script)})
+  }
+  google.accounts.id.initialize({client_id:client,nonce,callback:async({credential})=>{
+   try{open(await api('login',{credential}));expiry=setTimeout(()=>location.reload(),2700000)}
+   catch(e){status.textContent=e.message}
+  }})
+  google.accounts.id.renderButton($('#google'),{theme:'filled_black',shape:'pill',size:'large'})
+ }catch(e){status.textContent=e.message}
+}
+form.oninput=preview
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const action=e.submitter?.value||'save'
+ if(action==='publish'&&!confirm('Publish this game description and release notes to visitors?'))return
+ const input=data()
+ for(const field of form.elements)field.disabled=true
+ try{
+  const state=await api(action,{data:input,revision})
+  for(const field of form.elements)field.disabled=false
+  open(state);status.textContent=action==='save'?'Draft saved privately':'Published'
+ }catch(e){if(e.code===401)lock();status.textContent=e.message}
+ finally{for(const field of form.elements)field.disabled=false}
+}
+exit.onclick=async()=>{lock();try{await api('logout',{});location.reload()}catch{status.textContent='Sign-out failed. Reload and try again.'}}
+window.addEventListener('pagehide',lock)
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+try{open(await api('load'));expiry=setTimeout(()=>location.reload(),2700000)}
+catch(e){status.textContent=e.message;if(e.code===401)await signin()}
+</script></body></html>

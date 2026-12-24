@@ -1,0 +1,6 @@
+{
+ "name":"rdx-game-studio",
+ "private":true,
+ "type":"module",
+ "dependencies":{"@vercel/blob":"^2.4.0","google-auth-library":"^10.0.0"}
+}
