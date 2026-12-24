@@ -1,6 +1,6 @@
 const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q));
 const sections=all('section'),links=all('nav a'),rig=$('#rig'),pictures=all('#rig>*'),canvas=$('canvas'),ctx=canvas.getContext('2d');
-const captions=['Smoked shell · Front view','Textured grip · Left shoulder','Action buttons · Right shoulder','Trigger assembly · Top edge'];
+const captions=['Textured grip · Left shoulder','Smoked shell · Front view','Action buttons · Right shoulder','Trigger assembly · Top edge'];
 let w,h,x=-400,y=-400,angle=0,scene=-1,frame,last=0,clock=0,motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=n=>Math.min(1,Math.max(0,n)),ease=n=>n*n*(3-2*n);
 // Keep the last input as a target. Integrate in real time, independent of
@@ -15,15 +15,138 @@ function followPointer(dt){
  pitch+=((tracking?2*clamp(y/h)-1:0)-pitch)*settle;
 }
 function releasePointer(){tracking=false}
-function go(i){sections[(i+4)%4].scrollIntoView({behavior:motion?'smooth':'instant'})}
+function go(i){override=null;sections[(i+4)%4].scrollIntoView({behavior:motion?'smooth':'instant'})}
 links.forEach((a,i)=>a.onclick=e=>{e.preventDefault();history.pushState(null,'',a.hash);go(i)});
 $('#scroll').onclick=()=>go(scene+1);
 $('#inspect').onclick=()=>go(2);
+// Every packet contains successive, individually decodable WebP photographs.
+// Parse as bytes arrive so a slow connection does not block the entire reel.
+function makeReel(){
+ const surface=document.createElement('canvas');
+ surface.width=surface.height=627;
+ surface.id='reel';
+ const brush=surface.getContext('2d',{alpha:false});
+ rig.append(surface);
+ let priority=new Set();
+ const files=[],cache=new Map(),busy=new Set(),loading=new Set(),bad=new Set();
+ let wanted=0,shown=-1,direction=1,enabled=false;
+ const capacity=matchMedia('(max-width: 740px)').matches?10:18;
+ async function packet(g){
+  if(g<0||g>2||loading.has(g))return;
+  loading.add(g);
+  try{
+   const response=await fetch('turn'+g+'.bin');
+   if(!response.ok)throw Error('Frame packet '+response.status);
+   const reader=response.body.getReader();
+   let index=g*101,tail=new Uint8Array(0);
+   const end=g===2?304:index+101;
+   while(true){
+    const {done,value}=await reader.read();
+    if(done)break;
+    const bytes=new Uint8Array(tail.length+value.length);
+    bytes.set(tail);bytes.set(value,tail.length);
+    const view=new DataView(bytes.buffer);
+    let at=0;
+    while(at+4<=bytes.length){
+     const size=view.getUint32(at,true);
+     if(!size||size>500000||index>=end)throw Error('Invalid frame packet');
+     if(at+4+size>bytes.length)break;
+     files[index++]=new Blob([bytes.subarray(at+4,at+4+size)],{type:'image/webp'});
+     at+=size+4;
+    }
+    tail=bytes.slice(at);
+    pump()
+   }
+   if(index!==end||tail.length)throw Error('Incomplete frame packet');
+  }catch(error){
+   console.warn('Controller photographs remain available',error.message);
+   setTimeout(()=>loading.delete(g),15000)
+  }
+ }
+ function paint(){
+  if(!enabled)return;
+  // Never show a stale decode from a previous scroll direction.
+  let best=wanted;
+  if(!cache.has(best)){
+   let distance=shown<0?5:Math.min(5,Math.abs(shown-wanted));
+   for(const k of cache.keys())if(Math.abs(k-wanted)<distance){
+    best=k;distance=Math.abs(k-wanted)
+   }
+  }
+  if(!cache.has(best)||shown===best)return;
+  brush.drawImage(cache.get(best),0,0);
+  shown=best;
+  surface.dataset.frame=String(best);
+  surface.style.opacity=1;
+  rig.classList.add('has-reel')
+ }
+ function pump(){
+  if(!enabled)return;
+  const order=[wanted];
+  for(let n=1;n<=Math.floor(capacity*.6);n++){
+   order.push(wanted+n*direction);
+   if(n<=capacity*.3)order.push(wanted-n*direction)
+  }
+  priority=new Set(order);
+  for(const k of order){
+   if(busy.size>=3)break;
+   if(!files[k]||busy.has(k)||cache.has(k)||bad.has(k))continue;
+   busy.add(k);
+   createImageBitmap(files[k]).then(bitmap=>{
+    cache.set(k,bitmap);
+    while(cache.size>capacity){
+     let far=null;
+     for(const id of cache.keys())if(!priority.has(id)&&(far===null||Math.abs(id-wanted)>Math.abs(far-wanted)))far=id;
+     cache.get(far).close();cache.delete(far)
+    }
+    paint()
+   }).catch(()=>bad.add(k)).finally(()=>{busy.delete(k);pump()})
+  }
+ }
+ return (k,on)=>{
+  enabled=on;
+  if(!on||bad.has(k)||(!files[k]&&Math.abs(k-shown)>6)){
+   surface.style.opacity=0;rig.classList.remove('has-reel');shown=-1
+  }
+  if(!on)return;
+  if(k!==wanted)direction=Math.sign(k-wanted);
+  wanted=k;
+  const group=Math.min(2,Math.floor(k/101));
+  packet(group);
+  if(k>group*101+30)packet(group+1);
+  if(k<group*101+60)packet(group-1);
+  paint();pump()
+ }
+}
+const scrub=typeof createImageBitmap==='function'?makeReel():()=>{};
+let cursor=null,override=null,lastScroll=0,previousFrame=-1;
+function showTurn(p,dt){
+ if(Math.abs(scrollY-lastScroll)>2){override=null;lastScroll=scrollY}
+ const aim=override===null?p*101:override;
+ if(!motion||cursor===null)cursor=aim;
+ else {
+  const delta=aim-cursor;
+  const step=Math.min(Math.abs(delta)*(1-Math.exp(-dt/74)),dt*.24);
+  cursor=Math.abs(delta)<.15?aim:cursor+Math.sign(delta)*step
+ }
+ const k=Math.round(cursor);
+ if(k!==previousFrame){
+  previousFrame=k;
+  const nearest=Math.round(k/101);
+  angle=nearest;
+  $('#count').textContent='0'+(nearest+1)+' / 04';
+  $('#caption').textContent=captions[nearest];
+  const view=[2,1,3,4][nearest];
+  pictures.forEach((el,j)=>el.style.opacity=Number(j===view))
+ }
+ scrub(k,motion)
+}
+
 function rotate(n){
- angle=(angle+n+4)%4;
- $('#count').textContent='0'+(angle+1)+' / 04';
- $('#caption').textContent=captions[angle];
- render();
+ const current=override===null?angle:override/101;
+ override=((current+n+4)%4)*101;
+ lastScroll=scrollY;
+ render()
 }
 $('#prev').onclick=()=>rotate(-1);
 $('#next').onclick=()=>rotate(1);
@@ -87,9 +210,7 @@ function render(now=performance.now()){
  // Continuous subpixel poses, no quantization or per-event animation queue.
  const travel=Math.min(13,w*.011), tilt=i===2?14:9;
  rig.style.transform=`translate3d(${xx*w/100+yaw*travel}px,${yy*h/100+Math.sin(clock)*2+pitch*travel*.65}px,0) perspective(1250px) rotateY(${yaw*tilt}deg) rotateX(${-pitch*tilt*.72}deg) rotateZ(${roll+yaw*2}deg) scale(${scale})`;
- // Photographic cuts, timed to the scroll and carried through by the light sweep.
- let view=i===0?0:i===1?3:i===2?1+angle:4;
- pictures.forEach((el,j)=>el.style.opacity=Number(j===view));
+ showTurn(p,dt);
  rig.style.filter='brightness('+(1+(motion?.25*Math.sin(Math.PI*p)**8:0))+')';
  // Let the controller animate on every display refresh. Limit only idle canvas work.
  const active=tracking||weight>.001;
