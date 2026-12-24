@@ -351,7 +351,7 @@ themeButton.onclick=()=>{
 };
 setTheme(day);
 size();preference();
-fetch('catalogue.json').then(r=>r.json()).then(data=>{
+fetch('/api/desk?action=public').then(r=>r.json()).then(data=>{
  for(let key of ['gameTitle','version','summary','notes'])if(typeof data[key]==='string')$('#'+key).textContent=data[key];
  $('#launch a').textContent=$('#gameTitle').textContent+' ↘'
 }).catch(()=>{});
