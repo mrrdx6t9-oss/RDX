@@ -11,3 +11,37 @@ h2{font-size:min(7.5vw,12svh);line-height:.92;letter-spacing:-.075em;margin:.28e
 h1{aspect-ratio:376/655}h1 svg{width:100%}.moving #rig>*{transition:opacity .28s ease-in-out}.moving #rig:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff22 49%,transparent 56%);mask:radial-gradient(ellipse 43% 25%,black,transparent);background-size:300% 100%;animation:beam 8s infinite ease-in-out}@keyframes beam{0%,35%{background-position:100% 0}70%,100%{background-position:0 0}}
 #rig #reel{inset:0;position:absolute;background:black;transition:none;pointer-events:none}
 #rig.has-reel>div,#rig.has-reel>img{visibility:hidden}
+
+.actions{display:flex;align-items:center;gap:12px}
+#theme{height:44px;width:44px;display:grid;place-items:center;border:1px solid #ffffff45;border-radius:50%;background:#ffffff08}
+#theme svg{width:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.moon,.day .sun{display:none}.day .moon{display:block}
+#theme:focus-visible{outline:3px solid #fa1410;outline-offset:4px}
+.day body{background:#f7f5ef;color:#14151b;--red:#db1712}
+.day body>canvas{background:radial-gradient(ellipse at 25% 54%,#ffdad0,transparent 39%),radial-gradient(ellipse at center,#fffefa,#edeae3)}
+.day #rig{mix-blend-mode:multiply}
+.day #rig>*{filter:invert(1) hue-rotate(180deg) saturate(1.45)}
+.day #rig:after{display:none}
+.day h1 svg,.day h1 use:last-child:hover{fill:#14151b}
+.day nav a,.day main :is(p,details,.links,#secret){color:#47474e}
+.day nav [aria-current]{color:#131419}
+.day :is(.pill,.row button,#theme){border-color:#17191f55}
+.day :is(.pill,.row button,#theme):hover{color:white;background:#111219}
+.day a:hover,.day button:hover,.day summary:hover{color:#bc120c}
+.day footer i{background:#17191f38}
+.day details[open]{background:#f8f6f0}
+.day #scroll:first-letter,.day #motion:first-letter{color:#bc120c}
+#intro{pointer-events:none;position:fixed;inset:0;display:grid;place-items:center;background:#08090b;z-index:20;animation:reveal 1250ms both}
+.day #intro{background:#f7f5ef}
+#intro div{width:clamp(150px,20vw,320px)}
+#intro svg{display:block;width:100%;fill:currentColor;overflow:visible}
+#intro use{animation:assemble .52s cubic-bezier(.15,.7,.2,1) both;pointer-events:none}
+#intro use:nth-child(2){animation-delay:.09s}
+#intro use:last-child{animation-delay:.18s;fill:var(--red)}
+#intro i{display:block;margin-top:22px;height:2px;background:var(--red);transform-origin:left;animation:charge 1s cubic-bezier(.5,0,.25,1) both}
+@keyframes assemble{from{opacity:0;transform:translateY(125px)}to{opacity:1;transform:none}}
+@keyframes charge{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes reveal{0%,80%{opacity:1;visibility:visible}100%{opacity:0;visibility:hidden;pointer-events:none}}
+@media(max-width:790px){.actions{gap:6px}.actions .pill{padding:10px}.brand span{display:none}nav{gap:12px}}
+@media(max-width:650px) and (orientation:landscape){.actions .pill{display:none}}
+@media(prefers-reduced-motion:reduce){#intro use,#intro i{animation:none}#intro{animation-timing-function:steps(1,end)}}
