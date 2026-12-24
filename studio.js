@@ -119,7 +119,7 @@ function makeReel(){
  }
 }
 const scrub=typeof createImageBitmap==='function'?makeReel():()=>{};
-let cursor=null,override=null,lastScroll=0,previousFrame=-1;
+let cursor=null,override=null,lastScroll=0,previousFrame=-1,lastMask;
 function showTurn(p,dt){
  if(Math.abs(scrollY-lastScroll)>2){override=null;lastScroll=scrollY}
  const aim=override===null?p*101:override;
@@ -189,7 +189,8 @@ function backdrop(p){
 }
 function render(now=performance.now()){
  cancelAnimationFrame(frame);
- const dt=Math.max(0,Math.min(50,now-last));
+ const elapsed=Math.max(0,now-last);
+ const dt=Math.min(50,elapsed);
  if(motion){clock+=dt*.001;followPointer(dt)}
  else weight=yaw=pitch=0;
  last=now;
@@ -210,10 +211,18 @@ function render(now=performance.now()){
  // Continuous subpixel poses, no quantization or per-event animation queue.
  const travel=Math.min(13,w*.011), tilt=i===2?14:9;
  rig.style.transform=`translate3d(${xx*w/100+yaw*travel}px,${yy*h/100+Math.sin(clock)*2+pitch*travel*.65}px,0) perspective(1250px) rotateY(${yaw*tilt}deg) rotateX(${-pitch*tilt*.72}deg) rotateZ(${roll+yaw*2}deg) scale(${scale})`;
- showTurn(p,dt);
+ // Keep background lines behind the controller and chapter text away from the fixed navigation.
+ const mask='radial-gradient(ellipse '+Math.round((portrait?Math.min(w*.78,h*.41):Math.min(w*.42,h*.78))*scale*.51)+'px '+Math.round((portrait?Math.min(w*.78,h*.41):Math.min(w*.42,h*.78))*scale*.38)+'px at '+xx+'% '+yy+'%, #0001 0%, #0002 67%, black 112%)';
+ if(lastMask!==mask)canvas.style.maskImage=lastMask=mask;
+ for(let j=1;j<=3;j++){
+  const distance=Math.abs(p-j);
+  sections[j].style.opacity=1-ease(clamp((distance-.25)/.24));
+  sections[j].style.visibility=distance>=.49?'hidden':'visible'
+ }
+ showTurn(p,elapsed);
  rig.style.filter='brightness('+(1+(motion?.25*Math.sin(Math.PI*p)**8:0))+')';
  // Let the controller animate on every display refresh. Limit only idle canvas work.
- const active=tracking||weight>.001;
+ const active=tracking&&(Math.abs(tx-x)+Math.abs(ty-y)>.15||weight<.995)||(!tracking&&weight>.001);
  if(!motion||active||now-painted>=32||frame===undefined){
   backdrop(p);painted=now
  }
