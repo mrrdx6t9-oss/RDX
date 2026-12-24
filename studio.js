@@ -327,8 +327,8 @@ function poll(){
   let key=[0,1,12,13,14,15].find(k=>pad.buttons[k]?.pressed);
   if(key!==poll.old){
    if(key===1)modal.close();
-   else if(key===0){if(modal.open)tap.hidden?modal.close():tap.click();else if(scene===1)$('#play').click();else go(scene+1)}
-   else if(!modal.open&&key>=12){let n=key%2?1:-1;if(scene===2&&key>=14)rotate(n);else go(scene+n)}
+   else if(key===0){if(modal.open)tap.hidden?modal.close():tap.click();else if(scene===1)($('#play')||$('#download'))?.click();else go(scene+1)}
+   else if(!modal.open&&key>=12){let n=key%2?1:-1;if(scene===2&&key>=14)rotate(n);else if(scene===1&&key>=14)shiftGame(n);else go(scene+n)}
    poll.old=key
   }
   requestAnimationFrame(poll)
@@ -351,8 +351,60 @@ themeButton.onclick=()=>{
 };
 setTheme(day);
 size();preference();
-fetch('/api/desk?action=public').then(r=>r.json()).then(data=>{
- for(let key of ['gameTitle','version','summary','notes'])if(typeof data[key]==='string')$('#'+key).textContent=data[key];
- $('#launch a').textContent=$('#gameTitle').textContent+' ↘'
-}).catch(()=>{});
-for(let key of ['play','download'])$('#'+key).addEventListener('click',()=>window.va?.('event',{name:'pico_'+key}));
+
+const shelf=$('#games .copy'),launch=$('#launch a'),fallback=shelf.cloneNode(true);
+const gameURL=v=>v.startsWith('asset:')?'/api/desk?action=asset&file='+encodeURIComponent(v.slice(6)):v;
+let games=[],currentGame=0;
+const picker=document.createElement('div');
+picker.className='picker';
+picker.innerHTML='<button aria-label="Previous game">←</button><output aria-live="polite"></output><button aria-label="Next game">→</button>';
+const [before,after]=picker.querySelectorAll('button');
+function displayGame(index,dir=0){
+ if(!games.length){shelf.textContent='New games coming soon.';launch.textContent='Coming soon';return}
+ currentGame=(index+games.length)%games.length;
+ const g=games[currentGame],card=fallback.cloneNode(true);
+ card.className='gameCard';
+ const find=s=>card.querySelector(s);
+ find('#version').textContent=[g.category,g.version,g.devices].filter(Boolean).join(' · ')||'RDX Arcade';
+ find('h2').textContent=g.gameTitle;
+ find('h2').classList.toggle('long',g.gameTitle.length>18);
+ find('#summary').textContent=g.summary;
+ find('details p').textContent=g.controls||'';
+ find('#notes').textContent=[g.notes,g.tags].filter(Boolean).join(' · ');
+ find('details').hidden=!(g.controls||g.notes||g.tags);
+ if(g.cover||g.thumb){const img=new Image();img.alt='';img.src=gameURL(g.cover||g.thumb);img.onerror=()=>img.remove();card.prepend(img)}
+ for(const k of ['play','download']){
+  const link=find('#'+k);
+  if(!g[k]){link.remove();continue}
+  link.href=gameURL(g[k]);
+  if(g[k]!=='/download/pico')link.removeAttribute('download');
+  if(/^https:/i.test(g[k])){link.target='_blank';link.rel='noopener noreferrer'}
+  link.onclick=e=>{
+   if(g[k]==='#reaction'){e.preventDefault();popup(true)}
+   window.va?.('event',{name:'game_'+k,data:{game:g.id}})
+  }
+ }
+ picker.querySelector('output').textContent=(currentGame+1)+' / '+games.length;
+ picker.hidden=games.length<2;
+ shelf.replaceChildren(picker,card);
+ if(motion&&dir)card.animate([{transform:'translateX('+dir*55+'px)',opacity:.15},{transform:'translateX(0)',opacity:1}],{duration:300,easing:'ease-out'});
+}
+function shiftGame(n){if(games.length>1)displayGame(currentGame+n,n)}
+before.onclick=()=>{shiftGame(-1);before.focus({preventScroll:true})};
+after.onclick=()=>{shiftGame(1);after.focus({preventScroll:true})};
+let start;
+shelf.addEventListener('touchstart',e=>{start=e.touches[0]},{passive:true});
+shelf.addEventListener('touchend',e=>{
+ if(!start)return;
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)shiftGame(-Math.sign(dx));start=null
+},{passive:true});
+addEventListener('keydown',e=>{if(scene===1&&!modal.open&&!e.altKey&&!e.metaKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();shiftGame(e.key==='ArrowRight'?1:-1)}});
+if(location.hash==='#reaction')popup(true);
+fetch('/api/desk?action=public').then(r=>r.ok?r.json():Promise.reject()).then(data=>{
+ if(!Array.isArray(data.games))return;
+ games=data.games;
+ if(games.length)launch.textContent=games[0].gameTitle+' ↘';
+ launch.onclick=()=>displayGame(0);
+ displayGame(0)
+}).catch(()=>console.warn('Using bundled game listing'));
