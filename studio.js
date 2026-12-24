@@ -159,7 +159,7 @@ function backdrop(p){
   const dx=a-x,dy=b-y,k=weight*.16*Math.exp(-(dx*dx+dy*dy)/11000);
   ctx.lineTo(a+dx*k,b+dy*k)
  }
- ctx.lineWidth=.85;ctx.setLineDash([5,8]);ctx.strokeStyle='#ffffff42';
+ ctx.lineWidth=.85;ctx.setLineDash([5,8]);ctx.strokeStyle=day?'#191a2355':'#ffffff42';
  let unit=Math.min(w/21,h/16),ox=w*.08,oy=h*.21;
  for(let i=0;i<=7;i++){
   ctx.beginPath();
@@ -184,7 +184,7 @@ function backdrop(p){
  for(let j=1;j<=105;j++){
   const a=(j*.618034%1)*w+2*Math.sin(clock*.3+j),b=(j*.37331%1)*h+2*Math.cos(clock*.31+j);
   let dx=a-x,dy=b-y,k=weight*.09*Math.exp(-(dx*dx+dy*dy)/6800);
-  ctx.fillStyle=j%3?'#ffffff50':'#ff371b9a';ctx.fillRect(a+dx*k,b+dy*k,1.3,1.3)
+  ctx.fillStyle=j%3?(day?'#10101877':'#ffffff50'):'#ff371b9a';ctx.fillRect(a+dx*k,b+dy*k,1.3,1.3)
  }
 }
 function render(now=performance.now()){
@@ -289,6 +289,21 @@ function poll(){
  }
 }
 addEventListener('gamepadconnected',poll);
+const themeButton=$('#theme'),root=document.documentElement;
+let day=!!root?.classList.contains('day');
+function setTheme(value){
+ day=value;
+ root?.classList.toggle('day',day);
+ themeButton.setAttribute('aria-pressed',String(day));
+ themeButton.title=day?'Switch to night mode':'Switch to day mode';
+ painted=-Infinity;
+}
+themeButton.onclick=()=>{
+ setTheme(!day);
+ try{localStorage.setItem('rdx.theme',day?'day':'night')}catch{}
+ render()
+};
+setTheme(day);
 size();preference();
 fetch('/api/desk?action=public').then(r=>r.json()).then(data=>{
  for(let key of ['gameTitle','version','summary','notes'])if(typeof data[key]==='string')$('#'+key).textContent=data[key];
