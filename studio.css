@@ -19,9 +19,13 @@ h1{aspect-ratio:376/655}h1 svg{width:100%}.moving #rig>*{transition:opacity .28s
 #theme:focus-visible{outline:3px solid #fa1410;outline-offset:4px}
 .day body{background:#f7f5ef;color:#14151b;--red:#db1712}
 .day body>canvas{background:radial-gradient(ellipse at 25% 54%,#ffdad0,transparent 39%),radial-gradient(ellipse at center,#fffefa,#edeae3)}
-.day #rig{mix-blend-mode:multiply}
-.day #rig>*{filter:invert(1) hue-rotate(180deg) saturate(1.45)}
+.day #rig{mix-blend-mode:normal}
+.day #rig>:not(#candy){visibility:hidden}
+#rig #candy{display:none;inset:0;background:none;transition:none;opacity:1;filter:drop-shadow(0 1.7vh 1.4vh #65244930)}
+.day #rig #candy{display:block}
 .day #rig:after{display:none}
+.day #rig:before{content:"";position:absolute;inset:4%;background:radial-gradient(ellipse,#ffb5c688,transparent 70%)}
+.day #rig:not(:has(#candy))>*{visibility:visible;clip-path:circle(49%);background-color:#100d16}
 .day h1 svg,.day h1 use:last-child:hover{fill:#14151b}
 .day nav a,.day main :is(p,details,.links,#secret){color:#47474e}
 .day nav [aria-current]{color:#131419}
