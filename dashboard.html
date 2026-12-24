@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Studio desk · RDX</title>
+<link rel="stylesheet" href="studio.css"><style>main{max-width:850px;margin:auto;padding:7vw 6vw}input,textarea{display:block;background:#161618;border:1px solid #444;color:white;font:inherit;padding:12px;width:100%;margin:8px 0 24px}a{display:inline-block;margin:8px 14px 12px 0}textarea{min-height:6em}output{display:block;margin-top:18px}</style>
+<main><a href="/">← RDX</a><h2>Studio desk</h2>
+<p>Draft game updates in this browser. GitHub handles repository permissions. Vercel requires team access for traffic reports and deployments.</p>
+<a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/analytics">Analytics ↗</a>
+<a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/deployments">Deployments ↗</a>
+<a href="https://github.com/mrrdx6t9-oss/RDX/upload/preview/rdx">Upload assets ↗</a>
+<a href="https://github.com/mrrdx6t9-oss/RDX/releases/new">New release ↗</a>
+<h3>Featured game</h3>
+<form><label>Title<input required maxlength="32" name="gameTitle"></label><label>Version<input name="version" required maxlength="26"></label><label>Description<textarea name="summary" required maxlength="150"></textarea></label><label>Devlog<textarea name="notes" required maxlength="240"></textarea></label>
+<button class="pill hot">Save draft</button> <button class="pill" type="button" id="copy">Copy JSON</button>
+<output aria-live="polite"></output></form>
+<p>Copy the JSON, paste into the catalogue editor and review the diff before committing. Local drafts are visible to anyone using this browser profile.</p>
+<a href="https://github.com/mrrdx6t9-oss/RDX/edit/preview/rdx/catalogue.json">Catalogue editor ↗</a></main>
+<script>
+const form=document.querySelector('form'),statusEl=document.querySelector('output');
+const data=()=>JSON.stringify(Object.fromEntries(new FormData(form)),null,2);
+fetch('catalogue.json').then(r=>r.json()).then(json=>{
+ const record=JSON.parse(localStorage.getItem('rdx-draft')||'null')||json;
+ for(let k of ['gameTitle','version','summary','notes'])form.elements[k].value=record[k]
+}).catch(()=>statusEl.textContent='Could not load draft');
+form.onsubmit=e=>{e.preventDefault();try{localStorage.setItem('rdx-draft',data());statusEl.textContent='Saved on this device'}catch{statusEl.textContent='Storage unavailable'}};
+document.querySelector('#copy').onclick=async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(data());statusEl.textContent='Copied'}catch{statusEl.textContent=data()}}
+</script></html>
