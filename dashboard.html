@@ -3,18 +3,20 @@
 <link rel="stylesheet" href="/studio.css"><link rel="icon" href="/icon.svg">
 <style>
 body{background:radial-gradient(ellipse at 80% 5%,#310c0b,transparent 40%),#09090b;min-height:100svh}main{width:min(1120px,90%);margin:auto;padding:5vh 0}.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}.logo{font:bold italic 34px Arial;letter-spacing:-3px;color:#fa1410}h1{position:static;translate:none;aspect-ratio:auto;height:auto;font-size:clamp(42px,7vw,86px);letter-spacing:-.075em;margin:.8em 0 .25em}h2{font-size:clamp(32px,4vw,60px);overflow-wrap:anywhere}output{display:block;color:#ebc8bf;letter-spacing:1px;margin:20px 0}input,textarea{display:block;background:#101014;border:1px solid #ffffff28;border-radius:10px;color:white;font:inherit;padding:12px;width:100%;margin:8px 0 20px}textarea{min-height:6em;resize:vertical}aside,form,#gate{padding:clamp(18px,3vw,40px);border-radius:18px;background:#141416bb;border:1px solid #ffffff20}#gate{max-width:550px}#desk{display:grid;grid-template-columns:1fr 1fr;gap:20px}aside{align-self:start;overflow-wrap:anywhere}aside img{width:70%;display:block;margin:0 auto;mix-blend-mode:screen}aside p{white-space:pre-line}button:disabled{opacity:.45}hr{border:none;border-top:1px solid #ffffff25;margin:25px 0}.links{display:flex;gap:18px}#google{min-height:45px}@media(max-width:740px){#desk{grid-template-columns:1fr}}[hidden]{display:none!important}
+
+body{color:#faf7f4;background:radial-gradient(ellipse at 90% 0,#361111,transparent 35%),#0c0c0e}main{width:min(1320px,94%);padding:26px 0}h1{font-size:clamp(36px,5vw,68px);margin:36px 0 8px}#desk{grid-template-columns:245px minmax(0,1fr) minmax(220px,28%);gap:16px;align-items:start}aside,form{padding:20px;background:#161619;min-width:0}#gamesList button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:14px 8px;border-radius:10px;overflow-wrap:anywhere}#gamesList img{width:44px;height:44px;object-fit:cover;margin:0;border-radius:8px}#gamesList em{display:block;font:11px monospace;color:#c7bdba;margin-top:5px}#gamesList [aria-current=true]{background:#382124;color:#ff9994}#fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.wide{grid-column:1/-1}label{font-size:13px;color:#bbb;min-width:0}input,textarea{font-size:15px;color:white;margin-bottom:14px}input[type=file]{padding:4px;border:0;margin-top:-10px;font-size:12px}button{cursor:pointer}.pill{padding:12px 14px}#art{width:100%;aspect-ratio:16/10;object-fit:contain;border-radius:12px;background:black;margin:18px 0}h2{font-size:32px;letter-spacing:-.04em}#actions{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}#remove{color:#ff8278}output{letter-spacing:0}#status{position:sticky;top:0;background:#171316;padding:12px;border-radius:8px;z-index:5}#sample{display:inline-block;margin-top:12px}#library{position:sticky;top:60px}#gamesList{max-height:55vh;overflow:auto}#preview{position:sticky;top:60px}.links{flex-wrap:wrap}#savebar{position:sticky;bottom:0;background:#161619;padding:12px 0;border-top:1px solid #ffffff20}small{letter-spacing:.05em}
+@media(max-width:980px){#desk{grid-template-columns:1fr 1fr}#library{grid-column:1/-1;position:static}#gamesList{max-height:180px}}@media(max-width:680px){#desk{grid-template-columns:1fr}#preview{position:static}#fields{display:block}#fields label{display:block}}
 </style></head><body><main>
 <div class="bar"><a class="logo" href="/">RDX</a><a href="/">← Return to studio</a><button hidden id="exit" class="pill">Sign out</button></div>
-<h1>Studio desk</h1><output role="status" id="status">Checking access…</output>
-<div id="gate"><small>Owner access</small><p>Sign in to edit the featured game and publish release notes.</p><div id="google"></div></div>
+<h1>Game library</h1><output role="status" id="status">Checking access…</output>
+<div id="gate"><small>Owner access</small><p>Sign in to manage your games.</p><div id="google"></div></div>
 <div hidden id="desk">
-<form><div class="bar"><small>Featured game</small><span id="revision"></span></div><hr>
-<label>Title<input required maxlength="32" name="gameTitle"></label><label>Version<input name="version" required maxlength="26"></label><label>Description<textarea name="summary" required maxlength="150"></textarea></label><label>Release notes<textarea name="notes" required maxlength="240"></textarea></label>
-<div class="bar"><button class="pill" value="save">Save draft</button><button class="pill hot" value="publish">Publish update ↗</button></div>
-<hr><div class="links"><a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/analytics">Analytics ↗</a><a href="https://github.com/mrrdx6t9-oss/RDX/releases/new">Releases ↗</a><a href="https://github.com/mrrdx6t9-oss/RDX/upload/preview/rdx">Assets ↗</a></div></form>
-<aside><small>Preview</small><img src="pad.webp" alt=""><span id="version"></span><h2 id="gameTitle"></h2><p id="summary"></p><hr><p id="notes"></p></aside>
-</div></main>
+<aside id="library"><div class="bar"><small>Games</small><button class="pill hot" id="add">+ Add game</button></div><hr><div id="gamesList"></div><hr><a href="https://vercel.com/mrrdx6t9-7877/rdx-game-studio/analytics" target="_blank" rel="noopener">Analytics ↗</a></aside>
+<form><small id="editing">Edit game</small><p>Use HTTPS links or upload files up to 3 MB each. HTML games must be self-contained. Larger games need a hosted link.</p><div id="fields"><label class="">Title<input name="gameTitle" maxlength="48" required ></label><label class="">Version<input name="version" maxlength="30"  ></label><label class="">Category<input name="category" maxlength="32"  ></label><label class="">Devices<input name="devices" maxlength="60"  ></label><label class="">Tags<input name="tags" maxlength="100"  ></label><label class="wide">Description<textarea name="summary" maxlength="220" required></textarea></label><label class="wide">Controls<textarea name="controls" maxlength="300" ></textarea></label><label class="wide">Release notes<textarea name="notes" maxlength="600" ></textarea></label><label class="wide">Play URL or HTML file<input name="play" maxlength="1200"  placeholder="https://…"><input type="file" data-key="play" accept=".html"></label><label class="wide">Download URL or package<input name="download" maxlength="1200"  placeholder="https://…"><input type="file" data-key="download" accept=".zip,.exe"></label><label class="wide">Cover image<input name="cover" maxlength="1200"  placeholder="https://…"><input type="file" data-key="cover" accept=".jpg,.jpeg,.png,.webp"></label><label class="wide">Thumbnail<input name="thumb" maxlength="1200"  placeholder="https://…"><input type="file" data-key="thumb" accept=".jpg,.jpeg,.png,.webp"></label></div>
+<div id="savebar" class="bar"><button class="pill" value="save">Save draft</button><button class="pill hot" value="publish">Publish game ↗</button></div></form>
+<aside id="preview"><small>Card preview</small><img id="art" alt="" hidden><p id="meta"></p><h2 id="title"></h2><p id="desc"></p><a id="sample" class="pill" target="_blank" rel="noopener noreferrer" hidden>Test game ↗</a><p id="hint"></p><hr><div id="actions"><button id="feature">☆ Feature</button><button id="hide">Hide</button><button id="remove">Delete</button></div><a href="/#games" target="_blank" rel="noopener">View carousel ↗</a></aside></div></main>
 <script type="module">
+
 const $=s=>document.querySelector(s),form=$('form'),status=$('#status'),desk=$('#desk'),gate=$('#gate'),exit=$('#exit')
 let revision,expiry
 const data=()=>Object.fromEntries(new FormData(form))
@@ -24,15 +26,50 @@ async function api(action,body){
  if(!result.ok)throw Object.assign(new Error(payload.error),{code:result.status})
  return payload
 }
-function preview(){for(const [key,value] of Object.entries(data()))$('#'+key).textContent=value}
-function lock(){
- clearTimeout(expiry);form.reset();preview();desk.hidden=exit.hidden=true;gate.hidden=false
+
+let state,selected,dirty=false,busy=false
+const asset=v=>v?.startsWith('asset:')?'/api/desk?action=asset&file='+encodeURIComponent(v.slice(6)):v
+const valid=v=>/^https:\/\//i.test(v)||v?.startsWith('asset:')||v==='pico.html'||v==='pad.webp'
+function preview(){
+ const g=data()
+ $('#title').textContent=g.gameTitle||'Untitled game'
+ $('#meta').textContent=[g.category,g.version,g.devices].filter(Boolean).join(' · ')
+ $('#desc').textContent=g.summary
+ const cover=g.cover||g.thumb||(g.play==='pico.html'?'pad.webp':'')
+ $('#art').hidden=!valid(cover)
+ if(valid(cover))$('#art').src=asset(cover);else $('#art').removeAttribute('src')
+ const test=$('#sample')
+ test.hidden=!valid(g.play)&&g.play!=='#reaction'
+ test.href=g.play==='#reaction'?'/#reaction':test.hidden?'#':asset(g.play)
+ $('#hint').textContent=g.play?.startsWith('asset:')&&dirty?'Save draft before testing a new upload.':''
 }
-function open(state){
- revision=state.revision
- for(const key of Object.keys(data()))form.elements[key].value=state.draft[key]
- preview();$('#revision').textContent='Revision '+revision;desk.hidden=exit.hidden=false;gate.hidden=true
- status.textContent=JSON.stringify(state.draft)===JSON.stringify(state.published)?'Up to date':'Private draft'
+function lock(){
+ clearTimeout(expiry);state=null;dirty=false;form.reset();preview();$('#gamesList').replaceChildren();desk.hidden=exit.hidden=true;gate.hidden=false
+}
+function choose(id,force=false){
+ if(busy&&!force||!force&&dirty&&!confirm('Discard unsaved edits?'))return
+ selected=id;dirty=false;form.reset()
+ const g=state.draft.find(v=>v.id===id),pub=state.published.find(v=>v.id===id)
+ for(const key of Object.keys(data()))form.elements.namedItem(key).value=g?.[key]||''
+ $('#editing').textContent=g?'Edit game':'New game'
+ $('#hide').hidden=!pub;$('#remove').hidden=!g;$('#feature').hidden=!pub||state.published[0]?.id===id
+ const list=$('#gamesList');list.replaceChildren()
+ for(const item of state.draft){
+  const btn=document.createElement('button'),i=state.published.findIndex(v=>v.id===item.id)
+  btn.setAttribute('aria-current',String(item.id===id))
+  const src=item.thumb||item.cover||(item.id==='pico'?'pad.webp':'')
+  if(src){let img=new Image();img.src=asset(src);img.alt='';btn.append(img)}
+  const label=document.createElement('span'),tag=document.createElement('em')
+  label.textContent=item.gameTitle
+  tag.textContent=i<0?'Private draft':(i===0?'★ Featured':'Published')+(JSON.stringify(item)!==JSON.stringify(state.published[i])?' · Edited':'')
+  label.append(tag);btn.append(label);btn.onclick=()=>choose(item.id);list.append(btn)
+ }
+ status.textContent='Preview catalogue · '+state.published.length+' published · Revision '+revision
+ preview()
+}
+function open(next){
+ state=next;revision=next.revision;desk.hidden=exit.hidden=false;gate.hidden=true
+ choose(next.draft.some(g=>g.id===next.id)?next.id:next.draft[0]?.id,true)
 }
 async function signin(){
  lock()
@@ -49,20 +86,36 @@ async function signin(){
   google.accounts.id.renderButton($('#google'),{theme:'filled_black',shape:'pill',size:'large'})
  }catch(e){status.textContent=e.message}
 }
-form.oninput=preview
-form.onsubmit=async e=>{
- e.preventDefault()
- const action=e.submitter?.value||'save'
- if(action==='publish'&&!confirm('Publish this game description and release notes to visitors?'))return
- const input=data()
- for(const field of form.elements)field.disabled=true
+
+function wait(v){busy=v;desk.inert=v;exit.disabled=v}
+$('#add').onclick=()=>{choose(undefined);form.elements.gameTitle.focus()}
+form.oninput=()=>{dirty=true;preview()}
+form.onchange=async e=>{
+ const el=e.target,file=el.files?.[0];if(!file)return
+ if(file.size>3000000||!file.size){status.textContent='Choose a nonempty file under 3 MB or use a hosted URL.';el.value='';return}
+ wait(true);status.textContent='Uploading '+file.name+'…'
  try{
-  const state=await api(action,{data:input,revision})
-  for(const field of form.elements)field.disabled=false
-  open(state);status.textContent=action==='save'?'Draft saved privately':'Published'
- }catch(e){if(e.code===401)lock();status.textContent=e.message}
- finally{for(const field of form.elements)field.disabled=false}
+  const reader=new FileReader()
+  const bytes=await new Promise((ok,no)=>{reader.onload=()=>ok(reader.result.split(',')[1]);reader.onerror=no;reader.readAsDataURL(file)})
+  const ext=file.name.split('.').pop().toLowerCase().replace(/^jpeg$/,'jpg')
+  const result=await api('upload',{ext,bytes})
+  form.elements.namedItem(el.dataset.key).value=result.asset
+  dirty=true;preview();status.textContent='Uploaded. Save draft to attach the file and test it.'
+ }catch(e){status.textContent=e.message;if(e.code===401)await signin()}finally{wait(false);el.value=''}
 }
+async function change(action){
+ if(busy)return
+ if(['hide','delete','feature'].includes(action)&&dirty){status.textContent='Save your draft first.';return}
+ if(['save','publish'].includes(action)&&!data().play&&!data().download){status.textContent='Add a playable game or a download.';return}
+ if(action==='publish'&&!confirm('Publish this game to the preview carousel?'))return
+ if(action==='hide'&&!confirm('Hide this game and keep its private draft?'))return
+ if(action==='delete'&&!confirm('Remove this game and its draft from the catalogue?'))return
+ wait(true);status.textContent='Saving…'
+ try{open(await api(action,{id:selected,revision,data:data()}));status.textContent=({save:'Draft saved privately',publish:'Published to preview',delete:'Removed from catalogue',hide:'Hidden from visitors',feature:'Featured game updated'})[action]}
+ catch(e){status.textContent=e.message;if(e.code===401)await signin()}finally{wait(false)}
+}
+form.onsubmit=e=>{e.preventDefault();change(e.submitter?.value||'save')}
+for(const action of ['feature','hide','delete'])$('#'+(action==='delete'?'remove':action)).onclick=()=>change(action)
 exit.onclick=async()=>{lock();try{await api('logout',{});location.reload()}catch{status.textContent='Sign-out failed. Reload and try again.'}}
 window.addEventListener('pagehide',lock)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
