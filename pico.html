@@ -216,7 +216,7 @@ function tone(f,end,d=.09,v=.04){
 function wake(){if(window.AudioContext&&sound){audio??=new AudioContext();audio.resume()}}
 $('#sound').onclick=e=>{sound=!sound;wake();tone(500,850);e.target.textContent=sound?'SOUND ON':'SOUND OFF';e.target.blur()}
 function screen(title,sub,buttons){
- panel.hidden=false;$('h1').innerHTML=title;$('p').innerHTML=sub;let box=$('div');box.replaceChildren();
+ panel.hidden=false;$('h1').innerHTML=title;$('p').innerHTML=sub;let box=panel.querySelector('div');box.replaceChildren();
  for(let [label,fn] of buttons){let b=document.createElement('button');b.textContent=label;b.onclick=fn;box.append(b)}
  $('#keys').innerHTML='WASD / arrows or drag to move　•　Auto-fire<br>Space grenade　•　Shift dash　•　P or tap Ⅱ to pause'
 }
