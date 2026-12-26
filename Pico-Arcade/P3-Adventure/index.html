@@ -1,0 +1,16 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pico’s Adventure • Pico Arcade</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}body{margin:0;background:#07081c;color:white;font:700 16px Arial,sans-serif;display:grid;place-content:center;height:100dvh;overflow:hidden}
+main{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden;background:linear-gradient(110deg,#211348,#05081c)}
+canvas,section{position:absolute;inset:0;width:100%;height:100%}
+section{background:linear-gradient(90deg,#070723fa,#101237ee 35%,#101237ad 53%,transparent 75%);padding:5cqw 6cqw;display:flex;align-items:flex-start;flex-direction:column;justify-content:center}
+[hidden]{display:none!important}small{font-size:1.4cqw;letter-spacing:.25em;color:#76faff}h1{font:1000 italic 7.3cqw/.89 Arial;letter-spacing:-.066em;text-shadow:0 .055em #4053c4,0 .1em #090e32;margin:1.7cqw 0 2.2cqw}b{color:#ffde51}p{font-size:1.7cqw;line-height:1.45;margin:0 0 1.6cqw}button{color:white;font:900 italic 1.75cqw Arial;cursor:pointer;border:.2cqw solid #757ac1;background:linear-gradient(#424c94,#171644);border-radius:1.3cqw;padding:1cqw 1.6cqw;box-shadow:0 .4cqw #080920;margin-right:.55cqw}
+button:first-child{background:linear-gradient(#fff8ad,#ffc637 56%,#ff9727);color:#211232;border-color:#fff7a2;box-shadow:0 .4cqw #bc481c}
+button:hover,button:focus-visible{filter:brightness(1.23);transform:translateY(-.15cqw)}
+#keys{margin:2cqw 0 0;font-size:1.34cqw;color:#cfddff}
+#sound{position:absolute;right:1.3%;top:1.8%;font-size:1.25cqw;padding:.65cqw 1cqw}
+aside{display:none}@media(orientation:portrait){aside{display:block;position:absolute;top:72%;text-align:center;width:100%;font-size:14px;color:#b5c9ff}}
+</style>
+<main><canvas width="1280" height="720"></canvas><section><small>PICO ARCADE　/　03</small><h1>LOADING</h1><p></p><div></div><p id=keys></p></section><button id=sound>SOUND ON</button></main><aside>Rotate for a bigger battlefield</aside>
+<script src="assets.js"></script><script src="game.js"></script></html>

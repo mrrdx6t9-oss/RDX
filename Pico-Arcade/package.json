@@ -1,0 +1,11 @@
+{
+  "name": "pico-arcade",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run restore-assets && node P1-Wardrobe/test.cjs && node P1-Wardrobe/simulate.cjs && node P1-Wardrobe/simulate.cjs 2027 && node P2-Skills/test.cjs && node P3-Adventure/test.cjs && node scripts/launcher-test.cjs",
+    "restore-assets": "node scripts/restore-assets.mjs"
+  }
+}

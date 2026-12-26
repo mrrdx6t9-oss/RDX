@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100929">
+  <meta name="description" content="Three quick arcade challenges starring Pico: match equipment, sharpen your reflexes and battle across ten highways.">
+  <title>Pico Arcade · RDX Game Studios</title>
+  <link rel="icon" href="P3-Adventure/assets/front.webp">
+  <link rel="stylesheet" href="arcade.css">
+  <script defer src="arcade.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="cup" viewBox="0 0 24 24">
+      <path d="M6 5H2v2q0 5 6 5m10-7h4v2q0 5-6 5M12 15v5m-5 1h10"/>
+      <path d="M6 3h12v5c0 10-12 10-12 0Z"/>
+    </symbol>
+    <symbol id="pad" viewBox="0 0 32 26">
+      <path d="M10 5h12c5 0 6 5 8 14 1 6-4 6-9-1H11C6 25 1 25 2 19 4 10 5 5 10 5Z"/>
+      <path d="M7 12h6m-3-3v6m11-2h.1m3-3h.1" stroke-width="2.8"/>
+    </symbol>
+    <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 8 0 0 1 16 0Z"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M14 6l4 4M3 21l5-1L21 7l-4-4L4 16Z"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0"/></symbol>
+  </defs>
+</svg>
+<div id="lobby">
+  <header>
+    <div class="studio"><svg><use href="#pad"/></svg><strong>RDX</strong><span>GAME<br>STUDIOS</span></div>
+    <nav>
+      <button id="player" aria-label="Change player name"><svg><use href="#user"/></svg><span>Player 1</span><svg><use href="#edit"/></svg></button>
+      <button id="scores"><svg><use href="#cup"/></svg>Leaderboard</button>
+    </nav>
+  </header>
+  <main>
+    <div class="heading">
+      <h1><span>Pico</span> Arcade</h1>
+      <p>Choose your game</p>
+    </div>
+    <div id="games">
+      <button class="game wardrobe" data-game="0" aria-label="Play Pico’s Wardrobe">
+        <span class="cover"><span class="art"></span></span>
+        <span class="number">01</span>
+        <span class="name">Pico’s <b>Wardrobe</b></span>
+        <span class="info">Match 3 <i></i> 45 sec</span>
+        <span class="play">Play</span>
+      </button>
+      <button class="game skills" data-game="1" aria-label="Play Pico’s Skills">
+        <span class="cover"><span class="art"></span></span>
+        <span class="number">02</span>
+        <span class="name">Pico’s <b>Skills</b></span>
+        <span class="info">Reflex <i></i> 45 sec</span>
+        <span class="play">Play</span>
+      </button>
+      <button class="game adventure" data-game="2" aria-label="Play Pico’s Adventure">
+        <span class="cover"><span class="art"></span></span>
+        <span class="number">03</span>
+        <span class="name">Pico’s <b>Adventure</b></span>
+        <span class="info">Shooter <i></i> 3 modes</span>
+        <span class="play">Play</span>
+      </button>
+    </div>
+    <footer><kbd>←</kbd><kbd>→</kbd> Select game <span></span><kbd>Enter</kbd> Play</footer>
+  </main>
+</div>
+<section id="session" hidden>
+  <div class="bar"><button id="back"><svg viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></svg>Main menu</button><strong></strong><span></span></div>
+</section>
+<dialog id="ranking" aria-labelledby="rank-title">
+  <form method="dialog"><button class="close" aria-label="Close leaderboard">×</button></form>
+  <h2 id="rank-title"><svg><use href="#cup"/></svg>Leaderboard</h2>
+  <div id="boards" aria-label="Game"></div>
+  <div id="modes" aria-label="Adventure mode"></div>
+  <div id="results" aria-live="polite"></div>
+  <p id="storage"></p>
+  <a class="monitor-link" href="leaderboard.html" target="_blank" rel="noopener">Open booth display <span aria-hidden="true">↗</span></a>
+</dialog>
+<dialog id="profile" aria-labelledby="name-title">
+  <form id="rename">
+    <button type="button" class="close" aria-label="Cancel">×</button>
+    <h2 id="name-title">Player name</h2>
+    <label for="nickname">Name for your next scores</label>
+    <input id="nickname" required maxlength="14" pattern=".*\S.*" autocomplete="off" spellcheck="false">
+    <button class="save">Save</button>
+  </form>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pico’s Skills • Pico Arcade</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;user-select:none;touch-action:none}body{margin:0;background:#05061a;color:white;font:700 16px Arial,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
+main{position:relative;width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);container-type:size;overflow:hidden}
+canvas,#loader,section{position:absolute;inset:0;width:100%;height:100%}
+#loader{background:black;object-fit:contain;animation:pulse .7s infinite alternate}@keyframes pulse{to{opacity:.74}}
+section{display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse 43% 82%,#09082be6,#130c3b99 63%,transparent);text-align:center}
+[hidden]{display:none!important}
+h1{font:1000 italic 12cqh/.88 Arial,sans-serif;letter-spacing:-.07em;margin:2.5cqh 0 3.5cqh;text-shadow:0 .06em #3053bf,0 .12em #101334,0 0 .38em #37bafa}
+b{color:#ffdf56}small{font-size:2.1cqh;letter-spacing:.26em;color:#8fffff}p{font-size:3.2cqh;line-height:1.55;margin:0;text-shadow:0 2px 4px #090914}
+button{cursor:pointer;font:900 italic 3.6cqh Arial;color:#171037;background:linear-gradient(#fff6a3,#ffcb26 55%,#ff9416);border:.45cqh solid #fff499;box-shadow:0 .7cqh #bb4615,0 1.2cqh #110c33,0 0 4cqh #ffba2755;border-radius:6cqh;padding:1.8cqh 7cqh;margin:4cqh 0 3.6cqh}
+button:active{transform:translateY(.5cqh)}#audio{position:absolute;right:1.4%;bottom:2%;padding:1cqh 2cqh;font:800 2cqh Arial;color:white;background:#121431dd;border:1px solid #b8deff88;box-shadow:none;margin:0}
+#hint{font-size:2.3cqh;color:#cff6ff}
+@media(max-aspect-ratio: 6/5){main{width:100vw;height:min(100dvh,200vw)}h1{font-size:min(14cqw,10cqh)}section{background:#08082799}p{font-size:min(4.7cqw,3.2cqh)}small,#hint{font-size:min(3.5cqw,2.1cqh)}}
+</style>
+<main><canvas aria-label="Pico’s Skills, three target lanes"></canvas>
+<section hidden><small>PICO ARCADE　 /　 02</small><h1>PICO’S <b>SKILLS</b></h1><p></p><button id="start">PLAY　▶</button><p id="hint">Swipe or tap • J / K / L for lanes • P to pause</p></section>
+<button id="audio">SOUND ON</button><img id="loader" src="assets/sprint.png" alt="Loading Pico’s Skills"></main>
+<script src="assets.js"></script><script src="game.js"></script></html>

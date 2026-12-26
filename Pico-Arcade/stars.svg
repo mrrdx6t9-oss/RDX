@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 410">
+ <defs><path id="spark" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="currentColor"/></defs>
+ <use href="#spark" x="50" y="104" color="#7a6db6"/>
+ <use href="#spark" x="216" y="286" color="#ffc343"/>
+ <use href="#spark" x="472" y="56" color="#8ef7ff" transform="translate(100 30) scale(.8)"/>
+ <use href="#spark" x="534" y="316" color="#9380ee"/>
+ <path d="M43 329h3M223 56h2M136 38h3M411 102h3M130 160h2M290 211h2M376 382h3M597 38h2M226 409h2M601 168h3M356 83h2M170 346h3M263 131h2M38 244h2M564 231h3M467 200h2" stroke="#9786fa" opacity=".7" stroke-width="2.4"/>
+</svg>

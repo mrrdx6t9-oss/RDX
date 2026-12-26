@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#100929">
+  <title>Live Booth Scores · Pico Arcade</title>
+  <link rel="icon" href="P3-Adventure/assets/front.webp">
+  <link rel="stylesheet" href="leaderboard.css">
+  <script defer src="leaderboard.js"></script>
+</head>
+<body>
+  <header>
+    <a href="index.html" aria-label="Go to Pico Arcade"><span class="brand">PICO<span> ARCADE</span></span></a>
+    <span class="studio">RDX GAME STUDIOS</span>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <p class="eyebrow"><span></span> LIVE BOOTH LEADERBOARD</p>
+        <h1>BEAT THE BEST.</h1>
+      </div>
+      <button id="fullscreen" type="button">Full screen</button>
+    </div>
+    <div id="boards" aria-label="Top five scores for each challenge" aria-live="polite"></div>
+    <p id="status">Scores update from games played in this browser and on this address.</p>
+  </main>
+  <footer><img src="P3-Adventure/assets/front.webp" alt="" width="46" height="46"><span>Ready for the next challenger?</span><a href="index.html">Play Pico Arcade →</a></footer>
+</body>
+</html>

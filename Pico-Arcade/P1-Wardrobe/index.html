@@ -1,0 +1,11 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Pico's Wardrobe • RDX Arcade</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<div id=loader><img src="sprint.png" alt="Pico running"></div>
+<main><header><b>RDX <em>ARCADE</em></b><small>01 &nbsp; / &nbsp; EQUIP</small><div class=row><button id=audio>Sound on</button><button id=help>How to play</button></div></header>
+<article><aside><label style="color:var(--ice)">Pico’s &nbsp; / &nbsp; 01</label><h1>Pico’s <br>Wardrobe</h1><div id=hero><i id=badge></i></div><p>Swap neighbours to match 3+. Collect six of each for <em>2× Overdrive!</em></p></aside>
+<section><div class=row><span id=status>Ready to gear up?</span><span id=clock>0:45</span></div><div id=bar><div id=fill></div></div><div id=board tabindex=0 aria-label="Match board. Arrow keys move. Space selects."></div></section>
+<section class=panel><label>Score</label><strong id=score>0</strong><div class=row><small>Booth best</small><em id=best>0</em></div><hr><label>Gear collected</label><div id=gear></div><button id=play>Play 45s ▸</button></section></article>
+<footer><span>Drag or tap two tiles &nbsp; • &nbsp; Arrow keys + Space &nbsp; • &nbsp; P to pause</span><span>4 → Bolt &nbsp; / &nbsp; 2×2 → Firefly &nbsp; / &nbsp; L → Nova Bomb &nbsp; / &nbsp; 5 → Prism</span></footer></main>
+<dialog id=modal><label id=eyebrow></label><h2 id=title></h2><div id=details></div><button id=again></button></dialog>
+<script src="game.js"></script></html>
